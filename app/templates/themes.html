@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Theme library{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('manage.settings') }}">← Settings</a>
+<div class="page-head">
+  <h1>Theme library</h1>
+  {% if g.is_admin %}<a class="button primary" href="{{ url_for('manage.theme_form') }}">New preset</a>{% endif %}
+</div>
+<div class="record-list">
+  {% for theme in presets %}
+  <a class="record" href="{{ url_for('manage.theme_form', theme_id=theme.theme_id) }}">
+    <span class="chip-list"><span class="tag-dot" style="--tag: {{ theme.hex_color }}"></span>{{ theme.theme_name }}</span>
+    <span class="muted">{{ theme.hex_color }}{% if not theme.is_active %} · Inactive{% endif %} →</span>
+  </a>
+  {% else %}<div class="empty-state">No theme presets are available.</div>{% endfor %}
+</div>
+{% endblock %}

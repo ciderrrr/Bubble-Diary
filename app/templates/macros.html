@@ -1,0 +1,59 @@
+{% macro csrf(token) -%}
+<input type="hidden" name="csrf_token" value="{{ token }}">
+{%- endmacro %}
+
+{% macro error_box(message) -%}
+{% if message %}<p class="notice error" role="alert">{{ message }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro color_input(value, label='Color', show_palette=false) -%}
+<fieldset class="color-field" data-color-field>
+  <legend>{{ label }}</legend>
+  <div class="color-controls">
+    {% if show_palette %}
+      <div class="swatch-list" role="group" aria-label="Suggested bubble colors">
+        {% for name, hex in [('Rose', '#F4C2C2'), ('Peach', '#FFDAB9'), ('Honey', '#F5E0A3'), ('Mint', '#B5EAD7'), ('Sky', '#BDE0FE'), ('Lilac', '#E6E6FA')] %}
+          <button class="swatch" type="button" data-swatch="{{ hex }}"
+                  style="--swatch: {{ hex }}" title="{{ name }}"
+                  aria-label="{{ name }}" aria-pressed="false"></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+    <span class="color-preview" data-color-preview aria-hidden="true"></span>
+    <label class="color-code">Hex
+      <input name="color" value="{{ value }}" maxlength="7" required
+             pattern="#[0-9a-fA-F]{6}" placeholder="#F4C2C2" data-color-text
+             data-pattern-message="Enter a six-digit color code such as #F4C2C2."
+             spellcheck="false" autocapitalize="characters">
+    </label>
+  </div>
+  <details class="color-options">
+    <summary>RGB sliders</summary>
+    <div class="color-channels">
+      {% for channel in ('Red', 'Green', 'Blue') %}
+        <label>{{ channel }}
+          <input type="range" min="0" max="255" value="{{ 244 if loop.first else 194 }}" data-color-channel>
+        </label>
+      {% endfor %}
+    </div>
+  </details>
+</fieldset>
+{%- endmacro %}
+
+{% macro tag_chip(tag) -%}
+<span class="tag-chip"><span class="tag-dot" style="--tag: {{ tag.tag_color }}"></span>{{ tag.tag_name }}</span>
+{%- endmacro %}
+
+{% macro password_input(label='Password', name='password', hint='') -%}
+<label>{{ label }}
+  <input type="password" name="{{ name }}" autocomplete="new-password" minlength="8" maxlength="45"
+         pattern="(?=.*[A-Z])(?=.*[a-z])(?=.*[0-9]).{8,45}" required
+         data-pattern-message="Use 8 to 45 characters with uppercase, lowercase and a digit."
+         {% if hint %}aria-describedby="{{ name }}-hint"{% endif %}>
+  {% if hint %}<small id="{{ name }}-hint">{{ hint }}</small>{% endif %}
+</label>
+{%- endmacro %}
+
+{% macro date_time(value) -%}
+<time datetime="{{ value.isoformat() }}Z" data-local-date>{{ value.strftime('%b %d, %Y') }}</time>
+{%- endmacro %}

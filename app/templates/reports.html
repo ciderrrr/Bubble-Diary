@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Reports</h1></div>
+<nav class="report-tabs" aria-label="Reports">
+  <a class="button" href="{{ url_for('reports.activity', **filters) }}"{% if mode == 'activity' %} aria-current="page"{% endif %}>Bubble activity</a>
+  <a class="button" href="{{ url_for('reports.tag_usage', **filters) }}"{% if mode == 'tags' %} aria-current="page"{% endif %}>Tag usage</a>
+</nav>
+<form novalidate method="get" class="filter-bar report-filter" data-report-filter>
+  <label>Period
+    <select name="period">
+      {% for key, label in periods.items() %}
+      <option value="{{ key }}"{% if filters.period == key %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label data-report-anchor>Date (UTC)
+    <input name="date" value="{{ filters.date }}" placeholder="YYYY-MM-DD" maxlength="10"
+           pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" data-pattern-message="Enter a date in YYYY-MM-DD format.">
+  </label>
+  <label data-report-custom>From (UTC)
+    <input name="start" value="{{ filters.start }}" placeholder="YYYY-MM-DD" maxlength="10"
+           pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" data-pattern-message="Enter a date in YYYY-MM-DD format.">
+  </label>
+  <label data-report-custom>Through (UTC)
+    <input name="end" value="{{ filters.end }}" placeholder="YYYY-MM-DD" maxlength="10"
+           pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" data-pattern-message="Enter a date in YYYY-MM-DD format.">
+  </label>
+  <button class="button primary" type="submit">Apply</button>
+</form>
+<p class="report-range muted"><time datetime="{{ filters.start }}">{{ filters.start }}</time>{% if filters.end != filters.start %} – <time datetime="{{ filters.end }}">{{ filters.end }}</time>{% endif %} UTC</p>
+{% if mode == 'activity' %}
+<dl class="report-totals">
+  <div><dt>Total bubbles</dt><dd data-report-total>{{ totals.bubble_count }}</dd></div>
+  <div><dt>Days with entries</dt><dd data-report-days>{{ totals.record_days }}</dd></div>
+  <div><dt>Favorites</dt><dd data-report-favorites>{{ totals.favorite_count }}</dd></div>
+</dl>
+<div class="record-list">
+  {% for day, bubbles in days.items() %}
+  <section class="report-day">
+    <div class="report-day-head">
+      <h2><time datetime="{{ day }}">{{ day.strftime('%a, %b %d, %Y') }}</time></h2>
+      <span class="muted">{{ bubbles|length }} {{ 'bubble' if bubbles|length == 1 else 'bubbles' }}</span>
+    </div>
+    {% if bubbles %}
+    <div class="report-entries">
+      {% for bubble in bubbles %}
+      <a class="report-entry" href="{{ url_for('diary.edit_bubble', bubble_id=bubble.bubble_id) }}">
+        <span class="report-dot" style="--bubble: {{ bubble.color }}" aria-hidden="true"></span>
+        <span>
+          <strong>{{ bubble.title or bubble.preview[:20] }}</strong>
+          <span class="report-preview">{{ bubble.preview }}</span>
+        </span>
+        {% if bubble.is_favorite %}<span class="star" role="img" aria-label="Favorite">★</span>{% endif %}
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% if page > 1 or has_next %}
+<nav class="pager" aria-label="Activity pages">
+  {% if page > 1 %}<a class="button" href="{{ url_for('reports.activity', page=page-1, **filters) }}">Newer dates</a>{% endif %}
+  <span>Page {{ page }}</span>
+  {% if has_next %}<a class="button" href="{{ url_for('reports.activity', page=page+1, **filters) }}">Older dates</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p class="hint report-range">A bubble with several tags counts once for each tag.</p>
+{% if tags %}
+<ul class="tag-report">
+  {% for tag in tags %}
+  <li>
+    <a class="tag-report-card" href="{{ url_for('diary.dashboard', tag=tag.tag_id, start=filters.start, end=filters.end) }}">
+      <span class="tag-report-dot{% if not tag.bubble_count %} is-zero{% endif %}"
+            style="--bubble: {{ tag.tag_color }}; --size: {{ 1.25 + 2.5 * (tag.bubble_count / largest)**0.5 }}rem"
+            aria-hidden="true"></span>
+      <strong>{{ tag.tag_name }}</strong>
+      <span class="muted">{{ tag.bubble_count }} {{ 'bubble' if tag.bubble_count == 1 else 'bubbles' }}</span>
+    </a>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty-state">No tags to report.</p>
+{% endif %}
+{% endif %}
+{% endblock %}
