@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, trash_actions, trash_status %}
+{% block title %}Trash{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Trash</h1>
+    <p class="muted">Restore bubbles within 30 days of moving them to Trash.</p>
+  </div>
+  {% if bubbles %}
+  <form method="post" action="{{ url_for('diary.empty_trash') }}" data-confirm="Permanently delete every bubble in Trash?"
+        data-confirm-label="Empty Trash">
+    {{ csrf(csrf_token) }}
+    <button class="button danger" type="submit">Empty Trash</button>
+  </form>
+  {% endif %}
+</div>
+{% if bubbles %}
+<div class="trash-list">
+  {% for bubble in bubbles %}
+  <article class="panel trash-row">
+    <div class="trash-summary">
+      <span class="tag-dot" style="--tag: {{ bubble.color }}" aria-hidden="true"></span>
+      <div>
+        <h2><a href="{{ url_for('diary.trashed_bubble', bubble_id=bubble.bubble_id) }}">{{ bubble.title or bubble.preview[:20] }}</a></h2>
+        <p class="trash-preview">{{ bubble.preview }}</p>
+        {{ trash_status(bubble) }}
+      </div>
+    </div>
+    {{ trash_actions(bubble, csrf_token) }}
+  </article>
+  {% endfor %}
+</div>
+{% elif page == 1 %}
+<p class="empty-state">Trash is empty.</p>
+{% else %}
+<p class="empty-state">There are no more bubbles on this page.</p>
+{% endif %}
+{% if page > 1 or has_next %}
+<nav class="pager" aria-label="Trash pages">
+  {% if page > 1 %}<a class="button" href="{{ url_for('diary.trash', page=page-1) }}">Previous</a>{% endif %}
+  <span>Page {{ page }}</span>
+  {% if has_next %}<a class="button" href="{{ url_for('diary.trash', page=page+1) }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

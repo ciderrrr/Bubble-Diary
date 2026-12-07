@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, error_box, password_input %}
+{% block title %}Account{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Account</h1>
+  <form novalidate method="post" action="{{ url_for('auth.logout') }}">
+    {{ csrf(csrf_token) }}
+    <button class="button" type="submit">Sign out</button>
+  </form>
+</div>
+{{ error_box(error) }}
+<section class="panel">
+  <h2>Profile</h2>
+  <form novalidate method="post" action="{{ url_for('auth.account') }}" class="stack">
+    {{ csrf(csrf_token) }}
+    <label>Username <input value="{{ g.user.username }}" readonly></label>
+    <label>Nickname
+      <input name="nickname" maxlength="45" autocomplete="nickname" required
+             value="{{ request.form.get('nickname', g.user.nickname) }}">
+    </label>
+    <label>Email
+      <input name="email" type="email" maxlength="254" autocomplete="email" required
+             value="{{ request.form.get('email', g.user.email) }}">
+    </label>
+    <button class="button primary" type="submit">Save profile</button>
+  </form>
+</section>
+<section class="panel">
+  <h2>Change password</h2>
+  <form novalidate method="post" action="{{ url_for('auth.change_password') }}" class="stack">
+    {{ csrf(csrf_token) }}
+    <label>Current password
+      <input type="password" name="current_password" autocomplete="current-password" maxlength="45" required>
+    </label>
+    {{ password_input('New password') }}
+    {{ password_input('Confirm new password', 'confirmation') }}
+    <button class="button primary" type="submit">Change password</button>
+  </form>
+</section>
+{% if g.is_admin %}
+<section class="panel">
+  <h2>Course demo</h2>
+  <div class="actions">
+    <a href="{{ url_for('manage.demo_forms', kind='users') }}" class="button">Demo users</a>
+    <a href="{{ url_for('manage.demo_forms', kind='settings') }}" class="button">Demo settings</a>
+  </div>
+</section>
+{% endif %}
+<section class="panel">
+  <h2>Delete account</h2>
+  <p>Deleting your account permanently removes your bubbles, tags and settings.</p>
+  <form novalidate method="post" action="{{ url_for('auth.delete_account') }}" class="stack"
+        data-confirm="Permanently delete this account and its diary?">
+    {{ csrf(csrf_token) }}
+    <label>Current password
+      <input type="password" name="current_password" autocomplete="current-password" maxlength="45" required>
+    </label>
+    <label class="check"><input type="checkbox" name="confirmation" value="delete" required> I confirm permanent deletion.</label>
+    <button class="button danger" type="submit">Delete account</button>
+  </form>
+</section>
+{% endblock %}

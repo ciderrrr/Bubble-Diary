@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, error_box, color_input %}
+{% block title %}Settings{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Settings</h1>
+  <a class="button" href="{{ url_for('manage.themes') }}">Theme library</a>
+</div>
+<section class="panel">
+  <h2>Appearance and diary</h2>
+  {{ error_box(error) }}
+  <form novalidate method="post" class="stack">
+    {{ csrf(csrf_token) }}
+    {{ color_input(request.form.get('color', g.user.theme_color or '#FFFDF5'), 'Theme color') }}
+    <div class="swatch-list" aria-label="Suggested colors">
+      {% for preset in presets %}
+      <button class="swatch" type="button" data-swatch="{{ preset.hex_color }}"
+              style="--swatch: {{ preset.hex_color }}" title="{{ preset.theme_name }}"
+              aria-label="{{ preset.theme_name }}"></button>
+      {% endfor %}
+    </div>
+    <label>Default view
+      {% set selected_view = request.form.get('view', g.user.default_view) %}
+      <select name="view">
+        {% for view in views %}<option{% if selected_view == view %} selected{% endif %}>{{ view }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Default sort
+      {% set selected_sort = request.form.get('sort', g.user.default_sort) %}
+      <select name="sort">
+        {% for sort, label in sorts.items() %}
+          <option value="{{ sort }}"{% if selected_sort == sort %} selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="submit" class="button primary">Save settings</button>
+  </form>
+</section>
+{% endblock %}

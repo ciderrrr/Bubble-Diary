@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, error_box, password_input %}
+{% block title %}Create an account{% endblock %}
+{% block layout %}auth-shell{% endblock %}
+{% block content %}
+<section class="auth-card register-card">
+  {% include "auth_art.html" %}
+  <form novalidate method="post" class="auth-form" data-submit-once data-live-validation>
+    {{ csrf(csrf_token) }}
+    <h1>Create an account</h1>
+    {{ error_box(error) }}
+    <div class="form-pair">
+      <label>Username
+        <input name="username" autocomplete="username" autocapitalize="none" spellcheck="false"
+               minlength="3" maxlength="45" pattern="[A-Za-z0-9_]{3,45}" aria-describedby="username-hint"
+               data-pattern-message="Use 3 to 45 letters, digits or underscores."
+               value="{{ request.form.get('username', '') }}" required>
+        <small id="username-hint">3–45 letters, digits or underscores. This name stays the same.</small>
+      </label>
+      <label>Nickname
+        <input name="nickname" autocomplete="nickname" maxlength="45" value="{{ request.form.get('nickname', '') }}" required>
+      </label>
+    </div>
+    <label>Email
+      <input name="email" type="email" autocomplete="email" spellcheck="false" maxlength="254"
+             pattern="[^\s@]+@[^\s@]+\.[^\s@]+" data-pattern-message="Enter a valid email address."
+             value="{{ request.form.get('email', '') }}" required>
+    </label>
+    {{ password_input(hint='Use 8 to 45 characters with uppercase, lowercase and a digit.') }}
+    {{ password_input('Confirm password', 'confirmation') }}
+    <button type="submit" class="button primary">Create account</button>
+    <p class="muted">Already have an account? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+  </form>
+</section>
+{% endblock %}

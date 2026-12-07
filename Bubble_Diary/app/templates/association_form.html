@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "macros.html" import csrf, error_box, tag_chip %}
+{% block title %}{{ 'Tag link' if link else 'Add tag' }}{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('diary.bubble_tags', bubble_id=bubble.bubble_id) }}">← Bubble tags</a>
+<section class="panel">
+  <h1>{{ 'Tag link' if link else 'Add tag' }}</h1>
+  {{ error_box(error) }}
+  {% if link %}
+    <p>{{ tag_chip(link) }} <span class="muted">Link {{ link.bubble_tag_id }}</span></p>
+    <form novalidate method="post">
+      {{ csrf(csrf_token) }}<button class="button danger" type="submit">Remove link</button>
+    </form>
+  {% elif available %}
+    <form novalidate class="stack" method="post">
+      {{ csrf(csrf_token) }}
+      <label>Tag
+        <select name="tag_id" required>
+          <option value="">Choose a tag</option>
+          {% for tag in available %}<option value="{{ tag.tag_id }}">{{ tag.tag_name }}</option>{% endfor %}
+        </select>
+      </label>
+      <button class="button primary" type="submit">Add tag</button>
+    </form>
+  {% else %}
+    <p>All your tags are already linked to this bubble.</p>
+    <a href="{{ url_for('manage.tag_form') }}">Create another tag</a>
+  {% endif %}
+</section>
+{% endblock %}

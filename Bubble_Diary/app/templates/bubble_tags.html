@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "macros.html" import tag_chip %}
+{% block title %}Bubble tags{% endblock %}
+{% block layout %}narrow{% endblock %}
+{% block content %}
+<a class="back-link" href="{{ url_for('diary.edit_bubble', bubble_id=bubble.bubble_id) }}">← Bubble</a>
+<div class="page-head">
+  <div><h1>Bubble tags</h1><p class="muted">{{ bubble.title or bubble.content[:20] }}</p></div>
+  <a class="button primary" href="{{ url_for('diary.association_form', bubble_id=bubble.bubble_id) }}">Add tag</a>
+</div>
+<div class="record-list">
+  {% for tag in tags %}
+  <a class="record" href="{{ url_for('diary.association_form', bubble_id=bubble.bubble_id, tag_id=tag.tag_id) }}">
+    {{ tag_chip(tag) }}<span class="muted">Link {{ tag.bubble_tag_id }} →</span>
+  </a>
+  {% else %}<p class="empty-state">This bubble has no tags.</p>{% endfor %}
+</div>
+{% endblock %}
